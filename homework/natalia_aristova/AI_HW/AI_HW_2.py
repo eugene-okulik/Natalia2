@@ -86,7 +86,6 @@ while True:
 
     response = call_llm(context)
     print("=" * 20)
-    #print(response.json())
     print(context)
     print("=" * 20)
     message = response.choices[0].message
