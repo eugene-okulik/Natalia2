@@ -40,19 +40,20 @@ tools = [
         }
     },
     {
-            "type": "function",
-            "function": {
-                "name": "find_file",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "file": {"type": "string", "description": "File name"}
-                    },
-                    "required": ["file"]
-                }
+        "type": "function",
+        "function": {
+            "name": "find_file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file": {"type": "string", "description": "File name"}
+                },
+                "required": ["file"]
             }
         }
+    }
 ]
+
 
 def read_file(path: str) -> str:
     with open(path, encoding="utf-8") as f:
@@ -64,6 +65,7 @@ def write_file(path: str, content: str) -> str:
         f.write(content)
     return f"Saved {len(content)} characters to {path}"
 
+
 def find_file(file: str) -> str:
     for root, dirs, files in os.walk("C:\\"):
         for f in files:
@@ -71,8 +73,10 @@ def find_file(file: str) -> str:
                 return f"File {file} has been found: {os.path.join(root, f)}"
     return f"File {file} is not found"
 
+
 def call_llm(messages):
     return client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+
 
 context = []
 
@@ -80,12 +84,11 @@ while True:
     question = input('Your question: ')
     context.append({'role': 'user', 'content': question})
 
-    #
     response = call_llm(context)
-    print("="*20)
+    print("=" * 20)
     #print(response.json())
     print(context)
-    print("="*20)
+    print("=" * 20)
     message = response.choices[0].message
     answer = message.content
     if answer:
@@ -93,7 +96,8 @@ while True:
     tool_call = message.tool_calls
     if tool_call:
         call = tool_call[0]
-        context.append({'role': "assistant", "content": f"Call function:{call.function.name} with args {call.function.arguments}"})
+        context.append({'role': "assistant", "content": f"Call function:{call.function.name} "
+                                                        f"with args {call.function.arguments}"})
         function_name = call.function.name
         args = json.loads(call.function.arguments)
         result = ''
